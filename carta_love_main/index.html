@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <audio src="Musica/me gustas.mp3" autoplay></audio>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Mi Niña Hermosa</title>
+    <style>
+        /* Estilos Generales y Fondo Oscuro tipo Antro/Neón */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #030303;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* Pantalla de Bloqueo (Portada) */
+        #lock-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #11001c 0%, #000000 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: all 1s ease-in-out;
+        }
+
+        .neon-title {
+            font-size: 2.5rem;
+            color: #fff;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px #ff007f, 0 0 20px #ff007f, 0 0 40px #ff007f;
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        .pass-container {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #00ffff;
+            box-shadow: 0 0 15px #00ffff, inset 0 0 10px rgba(0,255,255,0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pass-container input {
+            background: #000;
+            border: 1px solid #ff007f;
+            padding: 12px 20px;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 20px;
+            outline: none;
+            box-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+            transition: 0.3s;
+        }
+
+        .pass-container input:focus {
+            box-shadow: 0 0 20px #ff007f;
+        }
+
+        .btn-neon {
+            background: transparent;
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            padding: 10px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.4s;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+
+        .btn-neon:hover {
+            background: #00ffff;
+            color: #000;
+            box-shadow: 0 0 25px #00ffff;
+            transform: scale(1.05);
+        }
+
+        /* Contenedor de la Carta (Oculto al inicio) */
+        #letter-container {
+            opacity: 0;
+            transform: scale(0.5) rotateY(90deg);
+            transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            width: 90%;
+            max-width: 550px;
+            background: rgba(10, 10, 10, 0.9);
+            border: 3px solid #ff007f;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 30px #ff007f, inset 0 0 20px rgba(255,0,127,0.3);
+            text-align: center;
+            z-index: 5;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        #letter-container.active {
+            opacity: 1;
+            transform: scale(1) rotateY(0deg);
+        }
+
+        .letter-header {
+            font-size: 2.2rem;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+            margin-bottom: 20px;
+        }
+
+        /* Texto con animación de revelado */
+        .letter-body {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: #ffffff;
+            text-align: justify;
+            margin-bottom: 25px;
+            text-shadow: 0 0 2px rgba(255,255,255,0.5);
+        }
+
+        .letter-body p {
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: 0.8s ease-out;
+        }
+
+        .letter-body p.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .neon-heart-btn {
+            font-size: 2.5rem;
+            color: #ff007f;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-shadow: 0 0 15px #ff007f;
+            animation: beat 0.8s infinite alternate;
+            transition: 0.3s;
+        }
+
+        .neon-heart-btn:hover {
+            transform: scale(1.3);
+            text-shadow: 0 0 25px #ff007f, 0 0 40px #ff007f;
+        }
+
+        /* Sistema de Partículas / Corazones Flotantes */
+        .heart-particle {
+            position: absolute;
+            color: #ff007f;
+            pointer-events: none;
+            font-size: 1.5rem;
+            filter: drop-shadow(0 0 8px #ff007f);
+            animation: floatUp 4s linear forwards;
+            z-index: 1;
+        }
+
+        /* Animaciones */
+        @keyframes pulse {
+            from { text-shadow: 0 0 10px #ff007f, 0 0 20px #ff007f; }
+            to { text-shadow: 0 0 20px #ff007f, 0 0 40px #ff007f, 0 0 60px #ff007f; }
+        }
+
+        @keyframes beat {
+            to { transform: scale(1.15); }
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) translateX(0) scale(0);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% {
+                transform: translateY(-10vh) translateX(var(--randomX)) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* Personalización de la barra de desplazamiento */
+        #letter-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        #letter-container::-webkit-scrollbar-thumb {
+            background: #00ffff;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #00ffff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PANTALLA DE BLOQUEO (PORTADA) -->
+    <div id="lock-screen">
+        <h1 class="neon-title">Acceso Exclusivo<br>Para My amor🤍</h1>
+        <div class="pass-container">
+            <input type="password" id="password" placeholder="¿Cuál es la clave?">
+            <button class="btn-neon" onclick="checkPassword()">Abrir carta</button>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR DE LA CARTA -->
+    <div id="letter-container">
+        <h1 class="letter-header">Hola, mi niña hermosa...</h1>
+        <div class="letter-body" id="letter-text">
+            <p>se que no soy perfecto te molestare te hare enojar dire estupideces pero te prometo que me importas mas de lo que piensas donde quiere que nos lleve el destino y lo que pase el tiempo quier que entiendas que te amo💋😍</p>
+            
+        </div>
+        <button class="neon-heart-btn" onclick="burstHearts()">🤍</button>
+    </div>
+
+    <script>
+        // Define aquí la contraseña que quieras usar
+        const CONTRASEÑA_CORRECTA = "22042026"; 
+
+        function checkPassword() {
+            const input = document.getElementById('password').value;
+            const lockScreen = document.getElementById('lock-screen');
+            const letterContainer = document.getElementById('letter-container');
+
+            if (input === CONTRASEÑA_CORRECTA) {
+                // Animación de salida de la portada
+                lockScreen.style.opacity = '0';
+                lockScreen.style.transform = 'translateY(-100vh)';
+                
+                setTimeout(() => {
+                    lockScreen.style.display = 'none';
+                    // Animación de entrada de la carta
+                    letterContainer.classList.add('active');
+                    showParagraphs();
+                    // Iniciar lluvia automática de corazones neón
+                    setInterval(createHeart, 300);
+                }, 1000);
+            } else {
+                alert("Esa no es la clave, inténtalo de nuevo mi reina.");
+                document.getElementById('password').value = "";
+            }
+        }
+
+        // Hace que los párrafos aparezcan uno por uno con estilo animado
+        function showParagraphs() {
+            const paragraphs = document.querySelectorAll('.letter-body p');
+            paragraphs.forEach((p, index) => {
+                setTimeout(() => {
+                    p.classList.add('show');
+                }, index * 800); // Retraso entre cada párrafo
+            });
+        }
+
+        // Función para crear corazones flotantes neón
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-particle');
+            
+            // Selección aleatoria de emojis o símbolos de amor
+            const models = ['🤍🤍🤍', '😍😍😍', '😘😘😘', '🥰🥰🥰', '🤗🤗🤗'];
+            heart.innerText = models[Math.floor(Math.random() * models.length)];
+            
+            // Posición horizontal aleatoria y variables de movimiento para el CSS
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.setProperty('--randomX', (Math.random() * 200 - 100) + 'px');
+            
+            // Tamaño y velocidad aleatoria para mayor dinamismo
+            const size = Math.random() * 1.5 + 1;
+            heart.style.transform = `scale(${size})`;
+            heart.style.animationDuration = (Math.random() * 2 + 3) + 's'; 
+
+            // Cambiar colores aleatorios entre Rosa Neón y Cian Neón
+            if(Math.random() > 0.5) {
+                heart.style.color = '#00ffff';
+                heart.style.filter = 'drop-shadow(0 0 8px #00ffff)';
+            }
+
+            document.body.appendChild(heart);
+
+            // Eliminar del DOM cuando termine la animación
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+
+        // Explosión masiva al darle clic al corazón grande de abajo
+        function burstHearts() {
+            for(let i=0; i<20; i++) {
+                setTimeout(createHeart, i * 50);
+            }
+        }
+    </script>
+</body>
+</html>
